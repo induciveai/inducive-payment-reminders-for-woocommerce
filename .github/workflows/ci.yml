@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fail-fast secret scan: runs first, cheap, catches leaks before anything expensive.
+  secrets:
+    name: secrets-scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Fail-fast lint and type check BEFORE build and tests (a typo should fail in
+  # seconds, not after a 10-minute pipeline). Uncomment and adapt per stack.
+  # lint:
+  #   name: lint-and-typecheck
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #         cache: npm
+  #     - run: npm ci
+  #     - run: npm run lint
+  #     - run: npx tsc --noEmit
+  #
+  # build-test:
+  #   name: build-and-test
+  #   needs: [secrets, lint]
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #         cache: npm
+  #     - run: npm ci
+  #     - run: npm run build
+  #     - run: npm test
+  #
+  # Python: pip cache + `python -m pytest` (NOT bare pytest - it puts tests/ on
+  # sys.path and breaks `import app.*`), ruff check, mypy --ignore-missing-imports.
+  #
+  # Anything with a web page adds a Playwright smoke test: load the main pages
+  # at 1280 and 390 wide, fail on console errors or broken links.

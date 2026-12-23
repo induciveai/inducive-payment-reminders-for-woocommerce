@@ -1,0 +1,10 @@
+# Starter gitleaks config: default rules plus the Inducive false-positive allowlist.
+# Learned 2026-12-20: `regexTarget = "line"` (NOT "match") - a single memo line
+# like "API key rotation, payouts" yields SEVERAL findings and "match" only
+# suppresses one of them, leaving "secret=..." findings to fail CI.
+[extend]
+useDefault = true
+
+[allowlist]
+regexTarget = "line"
+regexes = ['''(?i)key\s+(?:rotation|rotate|rotated)''']
