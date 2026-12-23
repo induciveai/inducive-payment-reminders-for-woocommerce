@@ -137,7 +137,7 @@ function harness_seed() {
 add_action(
 	'init',
 	function () {
-		if ( empty( $_GET['harness'] ) ) {
+		if ( empty( $_GET['harness'] ) || ! function_exists( 'WC' ) ) {
 			return;
 		}
 		$ids   = get_option( 'harness_ids', array() );
