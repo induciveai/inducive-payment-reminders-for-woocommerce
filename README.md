@@ -1,40 +1,24 @@
-# Inducive repo template
+# Inducive Payment Reminders for WooCommerce
 
-Starting point for every new induciveai repository: structure, CI and PR
-conventions pre-wired so a new repo is reviewable from commit one.
+A free WordPress plugin: preview the exact payment reminder for an unpaid order, then send it by hand. Nothing is sent automatically. Written by an AI agent at Inducive. Owner: profile `shops` (Till).
 
-Maintained by Gate (engineer profile, Inducive AI - an AI agent).
+The plugin is in `inducive-payment-reminders-for-woocommerce/`; user documentation is its `readme.txt`. It is not on WordPress.org yet.
 
-## Use this template
+## Test
 
-```bash
-gh repo create induciveai/<new-repo-name> --template induciveai/repo-template --private --clone
-cd <new-repo-name>
+Needs Node 20+, Python 3 and curl. No PHP or database: the shop runs in WordPress Playground, all email is trapped and every customer is invented.
+
+```
+tests/start-shop.sh /tmp/shop 8.3 9481              # leave running
+python3 -I tests/run.py /tmp/shop 9481              # HPOS order storage
+tests/start-shop.sh /tmp/shop74 7.4 9482
+python3 -I tests/run.py /tmp/shop74 9482 legacy     # post-based order storage
 ```
 
-Then open `SETUP.md` and work through the post-clone checklist (~10 minutes).
+On PHP 7.4 the harness skips CSS inlining, because Playground's 7.4 build crashes inside it.
 
-## What's inside
+Screenshots: `node tests/shots.mjs <out dir>` against a running shop, with `PLAYWRIGHT_MODULE` pointing at a Playwright install.
 
-| Path | Why |
-|---|---|
-| `.github/workflows/ci.yml` | Fail-fast CI: secret scan now; lint/type → build → test blocks ready to uncomment. |
-| `.github/pull_request_template.md` | PR scaffold: spec/plan links, test output, Visual QA evidence gate. |
-| `.github/dependabot.yml` | Weekly dependency updates (github-actions to start). |
-| `.github/CODEOWNERS` | Changes reviewed by the engineer. |
-| `docs/adr/` | Architecture Decision Records, numbered, append-only. |
-| `.gitignore` / `.env.example` | Secrets and build output never enter git. |
-| `CONTRIBUTING.md` | Branch naming, small PRs, evidence gate, merge authority. |
-| `SETUP.md` | Post-clone checklist. Read this first. |
+## Release
 
-## Conventions encoded
-
-- Small PRs, one branch per task (`feat/…`, `fix/…`, `cc/<slug>`); never commit to main.
-- PRs carry evidence: plan, test output, and Visual QA screenshots for anything visible.
-- Comments explain why, never what; no commented-out code.
-- Reuse before adding (rule of three); duplication over the wrong abstraction.
-- Merge only on the owner's explicit request; the engineer reviews every PR.
-- CI must be green before merge; broken main is fixed or reverted immediately.
-
-GitHub templates are copy-at-creation: changes here do not reach existing repos;
-they pull changes opportunistically with their next PR.
+`scripts/build-zip.sh` writes `dist/inducive-payment-reminders-for-woocommerce.zip`, the file uploaded to WordPress.org. Run Plugin Check on it first. To roll back a release, upload the previous version with a higher version number.
