@@ -64,15 +64,14 @@ function inducive_pr_hash( $message, $order ) {
  * Returns sent, failed, busy, not_eligible or changed.
  */
 function inducive_pr_send( $order_id, $previewed_hash ) {
+	require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 	$lock = 'inducive_pr_lock_' . $order_id;
-	if ( (int) get_option( $lock ) < time() - MINUTE_IN_SECONDS ) {
-		delete_option( $lock );
-	}
-	if ( ! add_option( $lock, time(), '', false ) ) {
+	// Core's INSERT IGNORE lock: add_option() would let two simultaneous clicks both through.
+	if ( ! WP_Upgrader::create_lock( $lock, MINUTE_IN_SECONDS ) ) {
 		return 'busy';
 	}
 	$result = inducive_pr_send_locked( wc_get_order( $order_id ), $previewed_hash );
-	delete_option( $lock );
+	WP_Upgrader::release_lock( $lock );
 	return $result;
 }
 
@@ -89,7 +88,7 @@ function inducive_pr_send_locked( $order, $previewed_hash ) {
 		? implode( ', ', array_map( 'wp_basename', $message['attachments'] ) )
 		: __( 'none', 'inducive-payment-reminders-for-woocommerce' );
 
-	if ( ! $email->send( $message['to'], $message['subject'], $message['content'], $message['headers'], $message['attachments'] ) ) {
+	if ( ! $email->send_message( $message ) ) {
 		/* translators: %s: recipient email address. */
 		$order->add_order_note( sprintf( __( 'Payment reminder to %s could not be sent.', 'inducive-payment-reminders-for-woocommerce' ), $message['to'] ), 0, true );
 		return 'failed';

@@ -56,13 +56,15 @@ class Inducive_PR_Email extends WC_Email {
 		return '';
 	}
 
+	// In the shop's language, as WooCommerce's own customer emails are, not the sending admin's.
 	public function build( $order ) {
+		$this->setup_locale();
 		$this->object                         = $order;
 		$this->recipient                      = $order->get_billing_email();
 		$this->placeholders['{order_number}'] = $order->get_order_number();
 
-		$to = $this->get_recipient();
-		return array(
+		$to      = $this->get_recipient();
+		$message = array(
 			'to'          => $to,
 			'subject'     => $this->get_subject(),
 			'headers'     => $this->get_headers(),
@@ -70,14 +72,26 @@ class Inducive_PR_Email extends WC_Email {
 			'attachments' => array_values( array_filter( (array) $this->get_attachments() ) ),
 			'can_send'    => $to && $this->says_how_to_pay(),
 		);
+		$this->restore_locale();
+		return $message;
+	}
+
+	public function send_message( $message ) {
+		$this->setup_locale();
+		$sent = $this->send( $message['to'], $message['subject'], $message['content'], $message['headers'], $message['attachments'] );
+		$this->restore_locale();
+		return $sent;
 	}
 
 	/**
 	 * The body as WC_Email::send() will deliver it.
 	 */
 	public function preview_html( $content ) {
+		$this->setup_locale();
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied so the preview matches send().
-		return apply_filters( 'woocommerce_mail_content', $this->style_inline( $content ) );
+		$html = apply_filters( 'woocommerce_mail_content', $this->style_inline( $content ) );
+		$this->restore_locale();
+		return $html;
 	}
 
 	public function get_content_html() {
@@ -85,8 +99,10 @@ class Inducive_PR_Email extends WC_Email {
 		ob_start();
 		wc_get_template( 'emails/email-header.php', array( 'email_heading' => $this->get_heading() ) );
 
+		$name = trim( $order->get_billing_first_name() );
 		/* translators: %s: customer first name. */
-		echo '<p>' . esc_html( sprintf( __( 'Hi %s,', 'inducive-payment-reminders-for-woocommerce' ), $order->get_billing_first_name() ) ) . '</p>';
+		$greeting = $name ? sprintf( __( 'Hi %s,', 'inducive-payment-reminders-for-woocommerce' ), $name ) : __( 'Hi,', 'inducive-payment-reminders-for-woocommerce' );
+		echo '<p>' . esc_html( $greeting ) . '</p>';
 		echo '<p>' . esc_html(
 			sprintf(
 				/* translators: 1: order number, 2: order date. */

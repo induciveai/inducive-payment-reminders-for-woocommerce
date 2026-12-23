@@ -73,6 +73,16 @@ add_filter(
 	2
 );
 
+// Writes the locale the email is being built under into its subject and body.
+foreach ( array( 'woocommerce_email_subject_inducive_pr_reminder', 'woocommerce_email_footer_text' ) as $harness_filter ) {
+	add_filter(
+		$harness_filter,
+		function ( $text ) {
+			return get_option( 'harness_locale_probe' ) ? $text . ' locale=' . determine_locale() : $text;
+		}
+	);
+}
+
 function harness_orders() {
 	// name => [status, gateway, paid]
 	return array(
@@ -101,7 +111,8 @@ function harness_seed() {
 	update_option( 'woocommerce_bacs_settings', array( 'enabled' => 'yes', 'title' => 'Bank transfer', 'instructions' => 'Please pay by bank transfer and quote your order number.' ) );
 	update_option( 'woocommerce_bacs_accounts', array( array( 'account_name' => 'Invented Test Shop', 'account_number' => '00000000', 'bank_name' => 'Invented Bank', 'sort_code' => '00-00-00', 'iban' => '', 'bic' => '' ) ) );
 	update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes', 'title' => 'Check payment', 'instructions' => 'Please mail a check.' ) );
-	foreach ( array( 'harness_mail_fails', 'harness_attach', 'harness_bcc', 'woocommerce_inducive_pr_reminder_settings' ) as $option ) {
+	delete_user_meta( 1, 'locale' );
+	foreach ( array( 'harness_locale_probe', 'harness_mail_fails', 'harness_attach', 'harness_bcc', 'woocommerce_inducive_pr_reminder_settings' ) as $option ) {
 		delete_option( $option );
 	}
 	foreach ( get_option( 'harness_ids', array() ) as $old ) {
@@ -171,6 +182,18 @@ add_action(
 				$order->set_billing_first_name( wp_unslash( $_GET['to'] ) );
 				$order->save();
 				$result = $order->get_billing_first_name();
+				break;
+			case 'admin_locale':
+				update_user_meta( 1, 'locale', sanitize_text_field( $_GET['to'] ) );
+				$result = get_user_locale( 1 );
+				break;
+			case 'lock':
+				add_option( 'inducive_pr_lock_' . $order->get_id() . '.lock', time(), '', false );
+				$result = true;
+				break;
+			case 'unlock':
+				delete_option( 'inducive_pr_lock_' . $order->get_id() . '.lock' );
+				$result = true;
 				break;
 			case 'cheque_blank':
 				update_option( 'woocommerce_cheque_settings', array( 'enabled' => 'yes', 'title' => 'Check payment', 'instructions' => '' ) );
