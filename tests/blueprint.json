@@ -1,0 +1,7 @@
+{
+  "login": true,
+  "steps": [
+    {"step": "activatePlugin", "pluginPath": "woocommerce/woocommerce.php"},
+    {"step": "activatePlugin", "pluginPath": "inducive-payment-reminders-for-woocommerce/inducive-payment-reminders-for-woocommerce.php"}
+  ]
+}

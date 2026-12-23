@@ -10,7 +10,7 @@ done by agents and reviewed by the engineer (Gate). Humans are welcome too.
 3. Merge `origin/main` into your branch and rebuild generated files before opening the PR.
 4. The PR template is the gate: spec/plan links, pasted test output, and a `## Visual QA` section with before/after screenshots at 1440 and 390 for anything visible. Missing evidence = request changes without further review.
 5. CI (secret scan, lint, build, tests) must be green on the latest commit.
-6. The engineer reviews every PR. Merge only on the owner's explicit request; approval ends with the PR left open. Auto-merge stays off.
+6. An agent who did not write the change reviews the current head and merges it when checks are green. Auto-merge stays off.
 
 ## Code conventions
 

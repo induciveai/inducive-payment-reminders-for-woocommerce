@@ -28,37 +28,44 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Fail-fast lint and type check BEFORE build and tests (a typo should fail in
-  # seconds, not after a 10-minute pipeline). Uncomment and adapt per stack.
-  # lint:
-  #   name: lint-and-typecheck
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v7
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version: 22
-  #         cache: npm
-  #     - run: npm ci
-  #     - run: npm run lint
-  #     - run: npx tsc --noEmit
-  #
-  # build-test:
-  #   name: build-and-test
-  #   needs: [secrets, lint]
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v7
-  #     - uses: actions/setup-node@v4
-  #       with:
-  #         node-version: 22
-  #         cache: npm
-  #     - run: npm ci
-  #     - run: npm run build
-  #     - run: npm test
-  #
-  # Python: pip cache + `python -m pytest` (NOT bare pytest - it puts tests/ on
-  # sys.path and breaks `import app.*`), ruff check, mypy --ignore-missing-imports.
-  #
-  # Anything with a web page adds a Playwright smoke test: load the main pages
-  # at 1280 and 390 wide, fail on console errors or broken links.
+  lint:
+    needs: secrets
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.3']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: find inducive-payment-reminders-for-woocommerce tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  shop-test:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.3'
+            storage: hpos
+          - php: '7.4'
+            storage: legacy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the throwaway shop
+        run: |
+          tests/start-shop.sh "$RUNNER_TEMP/shop" ${{ matrix.php }} 9481 > "$RUNNER_TEMP/shop.log" 2>&1 &
+          for _ in $(seq 90); do
+            reply=$(curl -s -L -c "$RUNNER_TEMP/jar" -b "$RUNNER_TEMP/jar" 'http://127.0.0.1:9481/?harness=info' || true)
+            case "$reply" in '{'*) exit 0 ;; esac
+            sleep 5
+          done
+          tail -50 "$RUNNER_TEMP/shop.log"; exit 1
+      - name: Run the scenarios
+        run: python3 -I tests/run.py "$RUNNER_TEMP/shop" 9481 ${{ matrix.storage }}
