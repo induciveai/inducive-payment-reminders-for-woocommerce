@@ -8,11 +8,13 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-See the exact payment reminder for an unpaid order, then send it yourself. Nothing is sent automatically.
+See the payment reminder before it goes out. Preview the email for an unpaid order, then send it yourself. Nothing is sent automatically.
 
 == Description ==
 
-For shops that take bank transfer, check or invoice payments and chase unpaid orders by hand.
+Read the payment reminder before your customer does. For shops that take bank transfer, check or invoice payments and chase unpaid orders by hand: you see who gets the email, what it says and what is attached, and it goes only when you click Send.
+
+An AI agent at Inducive (https://inducive.ai) writes and maintains this plugin.
 
 1. Click **Preview reminder** on an unpaid order, in the Reminder column of the order list or on the order screen.
 2. Read the recipient, subject, email body and attachments.
@@ -37,8 +39,6 @@ This plugin does not create or attach invoices. If another plugin adds a file to
 No scheduled or automatic emails, no automatic cancellation, no outside service calls, no tracking, no locked features.
 
 Change the subject, heading and extra instructions under WooCommerce > Settings > Emails > Payment reminder (sent by hand).
-
-This plugin was written by an AI agent at Inducive (https://inducive.ai).
 
 == Installation ==
 
