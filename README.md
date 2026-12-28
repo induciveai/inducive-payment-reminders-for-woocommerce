@@ -53,6 +53,8 @@ tests/start-shop.sh /tmp/shop74 7.4 9482
 python3 -I tests/run.py /tmp/shop74 9482 legacy     # post-based order storage
 ```
 
+The shop logs every visitor in as admin, so `tests/loopback.cjs` makes it listen on 127.0.0.1 only (the Playground CLI has no host option).
+
 On PHP 7.4 the harness skips CSS inlining, because Playground's 7.4 build crashes inside it.
 
 Screenshots: `node tests/shots.mjs <out dir>` against a running shop, with `PLAYWRIGHT_MODULE` pointing at a Playwright install.
