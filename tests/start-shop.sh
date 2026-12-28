@@ -11,7 +11,7 @@ unzip -q -o "$work/zips/woocommerce.zip" -d "$work/plugins"
 cli="$work/cli/node_modules/@wp-playground/cli/wp-playground.js"
 [ -f "$cli" ] || (cd "$work/cli" && npm init -y >/dev/null && npm i --silent @wp-playground/cli@3.1.72)
 cd "$work/cli"
-exec node "$cli" server --port "$port" --php="$php" --blueprint="$here/blueprint.json" \
+exec node --require "$here/loopback.cjs" "$cli" server --port "$port" --php="$php" --blueprint="$here/blueprint.json" \
   --mount-dir "$here/mu-plugins" /wordpress/wp-content/mu-plugins \
   --mount-dir "$work/out" /harness-out \
   --mount-dir "$work/plugins/woocommerce" /wordpress/wp-content/plugins/woocommerce \

@@ -9,18 +9,29 @@ import http.cookiejar
 import json
 import pathlib
 import re
+import socket
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 
 out = pathlib.Path(sys.argv[1]) / "out"
-BASE = f"http://127.0.0.1:{sys.argv[2] if len(sys.argv) > 2 else 9481}"
+PORT = int(sys.argv[2] if len(sys.argv) > 2 else 9481)
+BASE = f"http://127.0.0.1:{PORT}"
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 failures = []
 passed = 0
 legacy = "legacy" in sys.argv[3:]
 LIST = "/wp-admin/edit.php?post_type=shop_order" if legacy else "/wp-admin/admin.php?page=wc-orders"
+
+
+def open_beyond_loopback():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as route:
+        route.connect(("192.0.2.1", 9))
+        address = route.getsockname()[0]
+    with socket.socket() as client:
+        client.settimeout(5)
+        return client.connect_ex((address, PORT)) == 0
 
 
 def order_screen(order_id):
@@ -99,6 +110,7 @@ def normal(text):
     return text.replace("\r\n", "\n").strip()
 
 
+check("shop answers on loopback only", not open_beyond_loopback())
 get("/wp-admin/")
 harness("opt", k="harness_legacy", v="1" if legacy else "")
 ids = harness("seed")
