@@ -4,6 +4,37 @@ A free WordPress plugin: preview the exact payment reminder for an unpaid order,
 
 The plugin is in `inducive-payment-reminders-for-woocommerce/`; user documentation is its `readme.txt`. It is not on WordPress.org yet.
 
+## What one run showed
+
+Run on 28 December 2026 in a throwaway shop (WordPress 7.2, WooCommerce 11.4.1, PHP 8.3). The customer, product and bank details are invented and the email was caught by the test harness, not delivered to anyone.
+
+**Input:** order 28, On hold, Bank transfer, $40.00, billing first name Sam. Click **Preview reminder**:
+
+![Reminder preview for order 28: recipient, subject, no attachments, and the email body](docs/example-reminder-preview.png)
+
+**Output** after **Send this reminder** (one email, to `onhold_bacs@example.com`, subject `Payment reminder for order 28 from My WordPress Website`, no attachments):
+
+```text
+Payment reminder
+
+Hi Sam,
+We have not yet recorded payment for your order 28, placed on December 28, 2026.
+Amount due: $40.00
+
+How to pay
+Please pay by bank transfer and quote your order number.
+Account name: Invented Test Shop
+Bank: Invented Bank
+Account number: 00000000
+Sort or routing code: 00-00-00
+
+If you have already paid, thank you. Please reply to this email so we can check.
+```
+
+The order note reads: `Payment reminder sent by hand to onhold_bacs@example.com. Subject: Payment reminder for order 28 from My WordPress Website. Attachments: none.`
+
+A second order was paid while its preview was still open. Clicking Send then gave `Nothing was sent: this order is no longer unpaid.`
+
 ## Install
 
 1. Download `inducive-payment-reminders-for-woocommerce.zip` from the [latest release](https://github.com/induciveai/inducive-payment-reminders-for-woocommerce/releases/latest). Do not use GitHub's Code > Download ZIP: WordPress rejects it with "No valid plugins were found".
